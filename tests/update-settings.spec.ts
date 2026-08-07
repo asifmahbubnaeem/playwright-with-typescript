@@ -37,6 +37,36 @@ test.describe('Update User Settings', () => {
     await api.dispose();
   });
 
+  test('user can update their username and see it reflected on their profile @positive', async ({ page }) => {
+    // Unlike bio (see the known-bug test above), a username change is
+    // verifiable straight off the post-save redirect - the profile page and
+    // nav bar render it correctly, so this doesn't depend on the Settings
+    // form's broken re-population and can assert real, passing behaviour.
+    const settingsPage = new SettingsPage(page);
+    const token = ApiClient.tokenFromStorageState();
+    const api = await ApiClient.create(token);
+    const before = await api.getCurrentUser();
+    const newUsername = `qa_${Date.now()}`;
+
+    try {
+      await settingsPage.open();
+      await settingsPage.updateSettings({ username: newUsername });
+
+      // Redirect assertion: Conduit navigates to the (now renamed) user's profile after a successful update.
+      await page.waitForURL(new RegExp(`/profile/${newUsername}$`));
+      await expect(page.locator('.user-info h4')).toHaveText(newUsername);
+
+      // Cross-check against the API as the source of truth.
+      const me = await api.getCurrentUser();
+      expect(me.username).toBe(newUsername);
+    } finally {
+      // Restore the shared fixed account's real username regardless of outcome -
+      // auth.setup.ts's login relies on the identity other parallel specs expect.
+      await api.updateCurrentUser({ username: before.username });
+      await api.dispose();
+    }
+  });
+
   test('setting an email without an "@" shows a validation error and does not save @negative', async ({ page }) => {
     // KNOWN APP BUG (confirmed 2026-08-08): this app has no email format
     // validation at all, client or server side - PUT /api/user accepts and

@@ -1,0 +1,23 @@
+node_modules/
+.claude/
+
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/playwright/.auth/
+/blob-report/
+
+# Allure
+/allure-results/
+/allure-report/
+
+# Env
+.env
+.env.local
+
+# Logs
+npm-debug.log*
+
+# OS
+.DS_Store

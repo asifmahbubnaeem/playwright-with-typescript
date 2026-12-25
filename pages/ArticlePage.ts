@@ -5,7 +5,7 @@ import { BASE_URL } from '../utils/constants';
 export class ArticlePage extends BasePage {
   private readonly title = this.page.locator('h1');
   private readonly body = this.page.locator('.article-content');
-  private readonly deleteButton = this.page.getByRole('button', { name: /Delete Article/i }).first();
+  private readonly deleteButton = this.page.getByRole('buton', { name: /Delete Article/i }).first();
   private readonly tagPills = this.page.locator('.tag-list li');
 
   constructor(page: Page) {

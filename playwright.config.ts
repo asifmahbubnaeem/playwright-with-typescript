@@ -17,6 +17,8 @@ export default defineConfig({
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
     ['allure-playwright', { outputFolder: 'allure-results' }],
+    // JUnit XML for Test Failure Analyzer (and any CI tool that reads JUnit).
+    ['junit', { outputFile: process.env.PLAYWRIGHT_JUNIT_OUTPUT_NAME || 'reports/junit.xml' }],
     ...(process.env.CI ? [['github'] as const] : []),
   ],
 

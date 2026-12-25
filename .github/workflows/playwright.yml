@@ -11,6 +11,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # so the commit's own diff can be saved
 
       - uses: actions/setup-node@v4
         with:
@@ -24,7 +26,9 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Run Playwright tests
-        run: npx playwright test
+        id: e2e
+        shell: bash   # pipefail: the step fails when the tests fail, not tee
+        run: mkdir -p reports && npx playwright test 2>&1 | tee reports/test_log.txt
         env:
           CI: true
           # Optional: point at a fixed test account instead of auto-registering
@@ -34,6 +38,28 @@ jobs:
           USER_EMAIL: ${{ secrets.USER_EMAIL }}
           USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
           USER_USERNAME: ${{ secrets.USER_USERNAME }}
+
+      - name: Rerun failed tests once
+        if: failure() && steps.e2e.outcome == 'failure'
+        env:
+          CI: true
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: reports/rerun.xml
+          USER_EMAIL: ${{ secrets.USER_EMAIL }}
+          USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+          USER_USERNAME: ${{ secrets.USER_USERNAME }}
+        run: npx playwright test --last-failed || true
+
+      - name: Save this commit's diff
+        if: always()
+        run: git diff HEAD~1 > reports/diff.patch || true
+
+      - name: Upload reports for Test Failure Analyzer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/
+          retention-days: 14
 
       - name: Upload Playwright HTML report
         if: always()
@@ -50,3 +76,26 @@ jobs:
           name: allure-results
           path: allure-results/
           retention-days: 14
+
+  # Why did it fail? Runs only when the tests failed. Uses a local model on the runner
+  # (no API key; nothing leaves the runner) and writes the verdict to the job summary.
+  analyze:
+    needs: test
+    if: failure() && needs.test.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-reports
+          path: run
+      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.0
+        with:
+          junit: run/junit.xml
+          rerun: run/rerun.xml
+          test-log: run/test_log.txt
+          diff: run/diff.patch
+          source: .

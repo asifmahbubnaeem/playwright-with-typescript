@@ -92,10 +92,11 @@ jobs:
         with:
           name: test-reports
           path: run
-      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.0
+      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.1
         with:
           junit: run/junit.xml
           rerun: run/rerun.xml
           test-log: run/test_log.txt
           diff: run/diff.patch
           source: .
+          test-paths: tests/ pages/ fixtures/ utils/

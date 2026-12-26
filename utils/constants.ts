@@ -20,6 +20,6 @@ export const FIXED_USER_USERNAME = process.env.USER_USERNAME;
 export const AUTH_FILE = 'playwright/.auth/user.json';
 
 // The Conduit (Angular RealWorld) SPA persists its JWT under this localStorage key.
-export const JWT_LOCAL_STORAGE_KEY = 'jwtToken';
+export const JWT_LOCAL_STORAGE_KEY = 'jwt-token';
 
 export const DEFAULT_TIMEOUT = 15_000;

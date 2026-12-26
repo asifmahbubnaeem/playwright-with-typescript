@@ -52,6 +52,6 @@ export function generateBio(): string {
 export function slugify(title: string): string {
   return title
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^a-z0-9]+/g, '_')
     .replace(/(^-|-$)/g, '');
 }

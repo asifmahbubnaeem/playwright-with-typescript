@@ -47,7 +47,12 @@ jobs:
           USER_EMAIL: ${{ secrets.USER_EMAIL }}
           USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
           USER_USERNAME: ${{ secrets.USER_USERNAME }}
-        run: npx playwright test --last-failed || true
+        run: |
+          npx playwright test --last-failed || true
+          # --last-failed finds nothing when the shared login setup itself failed: rerun everything then.
+          if [ ! -s reports/rerun.xml ] || grep -q 'tests="0"' reports/rerun.xml; then
+            npx playwright test || true
+          fi
 
       - name: Save this commit's diff
         if: always()
@@ -92,7 +97,7 @@ jobs:
         with:
           name: test-reports
           path: run
-      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.1
+      - uses: asifmahbubnaeem/test-failure-analyzer@v0.2.2
         with:
           junit: run/junit.xml
           rerun: run/rerun.xml

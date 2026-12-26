@@ -46,7 +46,7 @@ test.describe('Create New Article', () => {
     await editorPage.publish();
 
     await editorPage.expectValidationError(/title/i);
-    await expect(page).toHaveURL(/\/editor$/);
+    await expect(page).toHaveURL(/\/editors$/);
   });
 
   test('publishing with an empty body shows a validation error @negative', async ({ page }) => {
@@ -58,6 +58,6 @@ test.describe('Create New Article', () => {
     await editorPage.publish();
 
     await editorPage.expectValidationError(/body/i);
-    await expect(page).toHaveURL(/\/editor$/);
+    await expect(page).toHaveURL(/\/editors$/);
   });
 });
